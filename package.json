@@ -10,7 +10,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.2",
-    "wrangler": "^4.170.0",
+    "wrangler": "^4.172.1",
     "markdownlint-cli": "^0.50.1"
   },
   "overrides": {
