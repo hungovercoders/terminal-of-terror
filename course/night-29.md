@@ -46,8 +46,8 @@ jobs:
     name: Format, vet and tidy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
@@ -69,7 +69,7 @@ jobs:
           git diff --exit-code go.mod go.sum || (echo "Run 'go mod tidy' and commit the result." && exit 1)
 
       - name: GoReleaser config
-        uses: goreleaser/goreleaser-action@v6
+        uses: goreleaser/goreleaser-action@v7
         with:
           distribution: goreleaser
           version: "~> v2"
@@ -217,7 +217,7 @@ Then push a branch, open a pull request, and watch the four checks go green. (Th
 
 ## 💀 Terrifying fact
 
-`actions/checkout@v4` pins a *major* version, which floats to the latest v4. Some projects pin to a full commit SHA instead, because an action is code that runs with your repository's permissions, and a compromised tag could run anything. The `permissions: contents: read` line is the other half of that defence: even if an action misbehaved, it couldn't write. Least privilege isn't only for servers.
+`actions/checkout@v7` pins a *major* version, which floats to the latest v7. Some projects pin to a full commit SHA instead, because an action is code that runs with your repository's permissions, and a compromised tag could run anything. The `permissions: contents: read` line is the other half of that defence: even if an action misbehaved, it couldn't write. Least privilege isn't only for servers.
 
 ## 🕯️ Before dawn
 

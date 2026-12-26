@@ -17,8 +17,8 @@ jobs:
     name: Format, vet and tidy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
@@ -40,7 +40,7 @@ jobs:
           git diff --exit-code go.mod go.sum || (echo "Run 'go mod tidy' and commit the result." && exit 1)
 
       - name: GoReleaser config
-        uses: goreleaser/goreleaser-action@v6
+        uses: goreleaser/goreleaser-action@v7
         with:
           distribution: goreleaser
           version: "~> v2"
@@ -57,8 +57,8 @@ jobs:
       # Keep progress and community packs out of the runner's real config dir.
       TERMINAL_OF_TERROR_HOME: ${{ github.workspace }}/.tot-home
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
 
