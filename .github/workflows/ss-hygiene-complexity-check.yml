@@ -19,10 +19,20 @@ permissions:
   pull-requests: write
   issues: write
 
+concurrency:
+  # A new push to a PR cancels the run on the commit it replaced. Every
+  # other event gets a group of its own, so nothing on main is cancelled.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   complexity-check:
     name: Check Code Complexity with Lizard
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.SLOPSTOPPER_RUNNER || 'ubuntu-latest' }}
+    # A hung job is stopped here, not at GitHub's six-hour limit. Raise it
+    # for a suite that needs longer with the repository variable
+    # SLOPSTOPPER_TIMEOUT_MINUTES, which a refresh never touches.
+    timeout-minutes: ${{ fromJSON(vars.SLOPSTOPPER_TIMEOUT_MINUTES || '30') }}
 
     steps:
       - name: Checkout code
@@ -32,12 +42,9 @@ jobs:
         # Python, the mise-pinned toolchain (task, node, slopstopper-cli) and,
         # in the slopstopper repo only, the CLI from source. One local
         # composite action; install.sh copies it in next to the workflows.
+        # Lizard comes with the CLI, as its one runtime dependency, at the
+        # version the CLI pins. The check runs it from the CLI's own Python.
         uses: ./.github/actions/ss-setup
-
-      - name: Install Lizard
-        run: |
-          pip install --upgrade pip
-          pip install lizard
 
       - name: Run complexity analysis
         id: check

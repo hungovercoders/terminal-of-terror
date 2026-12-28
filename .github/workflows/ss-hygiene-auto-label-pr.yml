@@ -5,7 +5,6 @@ name: SlopStopper · Hygiene - Auto Label PRs
 # allows it, and a blocked run ends in startup_failure with no job. The
 # job checks out and runs nothing from the PR (actions/labeler reads
 # .github/labeler.yml through the API).
-# Backported from hungovercoders/slopstopper#624; the next refresh brings it.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -14,12 +13,18 @@ permissions:
   contents: read
   pull-requests: write
 
+concurrency:
+  # A new push to a PR cancels the run on the commit it replaced. Every
+  # other event gets a group of its own, so nothing on main is cancelled.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   label:
     # A fork's token is read-only on pull_request, so it cannot add labels.
     # Skip rather than fail: a maintainer labels those by hand.
     if: github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.SLOPSTOPPER_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 2
     steps:
       - name: Label PR based on changed files
